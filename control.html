@@ -836,7 +836,7 @@
 
     </div>
 
-    <script src="shared.js?rev=3"></script>
+    <script src="shared.js?rev=5"></script>
     <script>
 
         // Almacenamiento local de la API Key de Control
@@ -1065,7 +1065,7 @@
             graphicToggles[layer].checked = enabled;
             if (layer === "frame") {
                 restartFrame.disabled = !enabled;
-                updateFrameCountdown(enabled ? message.endsAt : null);
+                updateFrameCountdown(enabled ? message.endsAt : null, message.countdownStartsAt);
             }
             updateGraphicLocks();
             sendPreview(layer, message);
@@ -1089,7 +1089,7 @@
                         if (enabled && graphicInterlock.blockedUntil(layer) > message.sentAt) return null;
                         graphicInterlock.update(layer, enabled, message.sentAt);
                         updateGraphicLocks();
-                        if (layer === "frame") updateFrameCountdown(enabled ? message.endsAt : null);
+                        if (layer === "frame") updateFrameCountdown(enabled ? message.endsAt : null, message.countdownStartsAt);
                     }
                     previewState.set(layer, message);
                     sendPreview(layer, message);
@@ -1839,26 +1839,32 @@
         const frameCountdownReadout = document.getElementById("frameCountdownReadout");
         let frameCountdownTimer = null;
 
-        function updateFrameCountdown(endsAt) {
+        function updateFrameCountdown(endsAt, startsAt = 0) {
             clearTimeout(frameCountdownTimer);
             frameCountdownTimer = null;
             if (endsAt === null) {
                 frameCountdownReadout.value = "--:--";
                 return;
             }
-            const remaining = endsAt - Date.now();
+            const now = Date.now();
+            const remaining = endsAt - Math.max(now, startsAt);
             frameCountdownReadout.value = formatFrameCountdown(remaining);
             if (remaining > 0) {
-                frameCountdownTimer = setTimeout(() => updateFrameCountdown(endsAt), remaining % 1000 || 1000);
+                const delay = Math.max(0, startsAt - now) + (remaining % 1000 || 1000);
+                frameCountdownTimer = setTimeout(() => updateFrameCountdown(endsAt, startsAt), delay);
             }
         }
 
-        function startFrame() {
+        function startFrame(restarting = false) {
             if (!frameMinutes.reportValidity()) return false;
             const duration = frameMinutes.valueAsNumber * 60_000;
             reportStatus("");
-            const startedAt = Date.now();
-            const message = frameChannel.publish("control", { action: "on", startedAt, endsAt: startedAt + duration });
+            const now = Date.now();
+            const startedAt = restarting ? previewState.get("frame")?.startedAt ?? now : now;
+            const countdownStartsAt = now + (restarting ? DDA.clockRestartMs : 0);
+            const message = frameChannel.publish("control", {
+                action: "on", startedAt, countdownStartsAt, endsAt: countdownStartsAt + duration
+            });
             if (!message) return false;
             restartFrame.disabled = false;
             return true;
@@ -1874,7 +1880,7 @@
             if (frameToggle.checked) frameToggle.checked = startFrame();
             else forceFrameExit();
         });
-        restartFrame.addEventListener("click", startFrame);
+        restartFrame.addEventListener("click", () => startFrame(true));
 
         let tickerNotes = [
             "sigue la ceremonia de premiación del deportista del año 2026",
