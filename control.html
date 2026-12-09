@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Controlador · Deportista del Año 2026</title>
+    <link rel="stylesheet" href="https://use.typekit.net/wtc5lqk.css">
+
+    <script src="https://cdn.ably.com/lib/ably.min-1.js"></script>
+
+    <style>
+        body {
+            background: #1e1e1e;
+            color: #e6e6e6;
+            font-family: sans-serif;
+            margin: 40px;
+            display: flex;
+        }
+
+        .version {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #666;
+            margin-right: 20px;
+            margin-top: 5px;
+        }
+
+        .container {
+            flex: 1;
+        }
+
+        .tabs {
+            width: 854px;
+            margin: 0 auto 24px auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .tabButton {
+            background: #2e2e2e;
+            color: #d8d8d8;
+            border: 1px solid #444;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .tabButton:hover {
+            background: #3a3a3a;
+        }
+
+        .tabButton.active {
+            background: #2c8f6b;
+            border-color: #38a77f;
+            color: white;
+        }
+
+        .tabPanel {
+            display: none;
+        }
+
+        .tabPanel.active {
+            display: block;
+        }
+
+        .previewTitle {
+            width: 854px;
+            margin: 0 auto 12px auto;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: white;
+            text-align: left;
+        }
+
+        .preview {
+            width: 854px;
+            height: 480px;
+            background: #000;
+            border: 4px solid white;
+            margin: auto;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 1920px;
+            height: 1080px;
+            transform: scale(0.444);
+            transform-origin: top left;
+            border: none;
+        }
+
+        .previewButtons {
+            width: 854px;
+            margin: 15px auto 0 auto;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            position: relative;
+        }
+
+        .previewButtons button {
+            background: #2e2e2e;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .previewButtons button:hover {
+            background: #3d3d3d;
+        }
+
+        /* PANEL CON SCROLL */
+
+        .panel {
+            width: 854px;
+            margin: auto;
+            margin-top: 30px;
+            max-height: 620px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        #panel {
+            margin-top: 0;
+            max-height: 285px;
+        }
+
+        .roleSearch {
+            width: 854px;
+            margin: 30px auto 0;
+        }
+
+        #roleSearch {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            font: inherit;
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid #777;
+            border-radius: 6px;
+            color-scheme: dark;
+        }
+
+        #roleSearchEmpty {
+            margin: 10px 0;
+            color: #d8d8d8;
+            font-size: 14px;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .item span {
+            flex: 1;
+            margin-left: 12px;
+            font-size: 14px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+
+        .switch input {
+            display: none;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #555;
+            transition: .3s;
+            border-radius: 22px;
+        }
+
+        .switch input:disabled + .slider {
+            cursor: not-allowed;
+            opacity: .45;
+        }
+
+        .graphicLockHint {
+            color: #d8d8d8;
+            font-size: 13px;
+        }
+
+        .graphicLockHint[hidden] {
+            display: none;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background: #2c8f6b;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .deleteBtn {
+            margin-left: 10px;
+            background: #444;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .deleteBtn:hover {
+            background: #aa3333;
+        }
+
+        .inputArea {
+            width: 600px;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        .inputArea input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 6px;
+        }
+
+        .inputArea textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            resize: none;
+            font-family: sans-serif;
+            font-size: 14px;
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .inputArea textarea.limit {
+            border-color: #cc4444;
+            background: #3a1e1e;
+        }
+
+        .counter {
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-align: right;
+            color: #aaa;
+        }
+
+        .counter.warning {
+            color: #ff5555;
+        }
+
+        .error {
+            color: #ff4444;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .addBtn {
+            margin-top: 10px;
+            padding: 8px 18px;
+            background: #2c8f6b;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .addBtn:hover {
+            background: #38a77f;
+        }
+
+        .modeToggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 0 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #d8d8d8;
+        }
+
+        .inputActions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .restoreBtn {
+            margin: 0;
+        }
+
+        .previewRestoreButton {
+            display: none;
+            position: absolute;
+            right: 112px;
+            top: 0;
+        }
+
+        .previewRestoreButton.active {
+            display: block;
+        }
+
+        .previewForceExitButton {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 2px;
+            padding: 6px 10px !important;
+            font-size: 12px;
+            background: #d8d8d8 !important;
+            color: #1f1f1f !important;
+            font-weight: 700;
+        }
+
+        .previewForceExitButton.active {
+            display: block;
+        }
+
+        .previewForceExitButton:hover {
+            background: #eeeeee !important;
+        }
+
+        .moscaControl {
+            width: 854px;
+            margin: 30px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .moscaSwitch {
+            width: 70px;
+            height: 34px;
+            position: relative;
+        }
+
+        .moscaSwitch input {
+            opacity: 0;
+        }
+
+        .moscaSwitch .slider {
+            border-radius: 34px;
+        }
+
+        .moscaSwitch .slider:before {
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+        }
+
+        .moscaSwitch input:checked+.slider:before {
+            transform: translateX(36px);
+        }
+
+        .tickerControl {
+            width: 854px;
+            margin: 30px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .tickerHeader {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #2a2a2a;
+            padding: 14px;
+            border-radius: 6px;
+        }
+
+        .tickerHeaderLabel {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .tickerNotes {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tickerNote {
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .tickerNoteTextLabel {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.35;
+            text-align: left;
+        }
+
+        .tickerNoteTop {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .tickerNoteTop textarea {
+            flex: 1;
+        }
+
+        .tickerAddButton {
+            align-self: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: #2c8f6b;
+            color: white;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .tickerAddButton:hover {
+            background: #38a77f;
+        }
+
+        .loginOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #101010;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loginBox {
+            width: min(520px, calc(100vw - 48px));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            text-align: center;
+        }
+
+        .loginLogo {
+            max-width: 260px;
+            width: 70%;
+            height: auto;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .loginTitle {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .loginSubtitle {
+            font-size: 16px;
+            color: #d8d8d8;
+        }
+
+        .loginForm {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+        }
+
+        .loginForm input {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            background: #202020;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+
+        .loginForm button {
+            padding: 12px 18px;
+            background: #2c8f6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .loginForm button:hover {
+            background: #38a77f;
+        }
+
+        .loginError {
+            min-height: 18px;
+            font-size: 13px;
+            color: #ff5555;
+        }
+
+        .loginRemember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #d8d8d8;
+            font-size: 13px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .loginRemember input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2c8f6b;
+            cursor: pointer;
+        }
+
+        .sessionControls {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 7px;
+        }
+
+        .sessionButton {
+            background: #2e2e2e;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .sessionButton:hover {
+            background: #3a3a3a;
+        }
+
+        .logoutAllButton {
+            background: #3a2424;
+            border-color: #6a3939;
+        }
+
+        .logoutAllButton:hover {
+            background: #5a2d2d;
+        }
+
+        .sessionButton[aria-pressed="true"] {
+            background: #225c4c;
+            border-color: #4c9d85;
+        }
+        body, .loginOverlay { background: #183047; }
+        .loginLogo {
+            width: min(320px, 75vw);
+            max-width: none;
+            height: auto;
+        }
+        .frameControls { flex-wrap: wrap; }
+        .frameControls label:not(.switch) { display: inline-flex; gap: 8px; align-items: center; }
+        .frameControls input[type="number"] {
+            box-sizing: border-box;
+            width: 75px;
+            padding: 7px;
+            color: #fff;
+            background: #14283b;
+            border: 1px solid #68829a;
+            border-radius: 4px;
+        }
+        .frameControls button {
+            padding: 8px 12px;
+            color: white;
+            background: #274963;
+            border: 1px solid #68829a;
+            border-radius: 4px;
+        }
+        .frameControls button:disabled { opacity: .5; }
+
+        .frameCountdownReadout {
+            display: grid;
+            justify-items: center;
+            gap: 5px;
+            color: #d8d8d8;
+            font-size: 14px;
+        }
+
+        #frameCountdownReadout {
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .controlStatus {
+            position: fixed;
+            z-index: 50;
+            left: 18px;
+            bottom: 18px;
+            max-width: min(460px, 85vw);
+            padding: 10px 14px;
+            color: white;
+            background: #102436;
+            border: 1px solid #68829a;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sessionControls">
+        <button type="button" class="sessionButton" id="logoutButton">Cerrar sesión</button>
+        <button type="button" class="sessionButton logoutAllButton" id="logoutAllButton">Cerrar todas las sesiones</button>
+        <button type="button" class="sessionButton" id="previewBackgroundButton" aria-pressed="false">Fondo de prueba</button>
+    </div>
+
+    <div class="loginOverlay" id="loginOverlay">
+        <div class="loginBox">
+            <img src="assets/login.webp" class="loginLogo" alt="Deportista del Año 2026">
+                <div class="loginSubtitle">Ingresa tu API Key de Control para acceder</div>
+            <div class="loginForm">
+                <input type="password" id="loginApiKey" autocomplete="off" placeholder="API Key de Control">
+                <button type="button" id="loginButton">Entrar</button>
+            </div>
+            <label class="loginRemember">
+                <input type="checkbox" id="loginRemember" checked>
+                Recordar en este equipo por 24 horas
+            </label>
+            <div class="loginError" id="loginError"></div>
+        </div>
+    </div>
+
+    <div class="version" id="connectionDot" role="status" aria-label="Ably desconectado" title="Ably desconectado"></div>
+    <div id="controlStatus" class="controlStatus" role="status" hidden></div>
+
+    <div class="container">
+
+        <div class="tabs">
+            <button class="tabButton active" data-tab="rol" data-title="Controlador de títulos de rol"
+                onclick="showTab('rol')">Rol</button>
+            <button class="tabButton" data-tab="banners" data-title="Controlador de banners"
+                onclick="showTab('banners')">Banners</button>
+            <button class="tabButton" data-tab="mosca" data-title="Controlador de mosca"
+                onclick="showTab('mosca')">Mosca</button>
+            <button class="tabButton" data-tab="marco" data-title="Controlador de marco"
+                onclick="showTab('marco')">Marco</button>
+            <button class="tabButton" data-tab="ticker" data-title="Controlador de ticker"
+                onclick="showTab('ticker')">Ticker</button>
+        </div>
+
+        <div class="previewTitle" id="controllerTitle">
+            Controlador de títulos de rol
+        </div>
+
+        <div class="preview">
+            <iframe id="overlayPreview" src="overlay.html?preview=1" title="Vista previa del overlay"></iframe>
+        </div>
+
+        <div class="previewButtons">
+
+            <button onclick="openOverlay()">Abrir overlay</button>
+            <button onclick="copyOverlay()">Copiar URL para vMix</button>
+            <button class="restoreBtn previewRestoreButton active" data-restore-tab="rol" type="button"
+                onclick="restoreDeletedBanners()">Restaurar borrados</button>
+            <button class="restoreBtn previewRestoreButton" data-restore-tab="banners" type="button"
+                onclick="restoreDeletedNewsBanners()">Restaurar borrados</button>
+            <button class="restoreBtn previewRestoreButton" data-restore-tab="ticker" type="button"
+                onclick="restoreDeletedTickerNotes()">Restaurar borrados</button>
+            <button class="previewForceExitButton active" data-force-tab="rol" type="button"
+                onclick="forceRoleExit()">Forzar salida</button>
+            <button class="previewForceExitButton" data-force-tab="banners" type="button"
+                onclick="forceBannerExit()">Forzar salida</button>
+            <button class="previewForceExitButton" data-force-tab="mosca" type="button"
+                onclick="forceMoscaExit()">Forzar salida</button>
+            <button class="previewForceExitButton" data-force-tab="marco" type="button"
+                onclick="forceFrameExit()">Forzar salida</button>
+            <button class="previewForceExitButton" data-force-tab="ticker" type="button"
+                onclick="forceTickerExit()">Forzar salida</button>
+
+        </div>
+
+        <div class="tabPanel active" id="tab-rol">
+
+            <div class="roleSearch">
+                <input type="search" id="roleSearch" aria-label="Buscar títulos de rol"
+                    aria-controls="panel" placeholder="Buscar por nombre, cargo o categoría">
+                <p id="roleSearchEmpty" role="status" hidden>No hay títulos que coincidan.</p>
+            </div>
+            <div class="panel" id="panel"></div>
+
+            <div class="inputArea">
+
+                <input id="newName" maxlength="70" placeholder="Nombre">
+                <div class="counter" id="countName">0 / 70</div>
+
+                <input id="newRole" maxlength="100" placeholder="Rol">
+                <div class="counter" id="countRole">0 / 100</div>
+
+                <button class="addBtn" onclick="addBanner()">Agregar</button>
+
+            </div>
+
+        </div>
+
+        <div class="tabPanel" id="tab-banners">
+
+            <div class="panel" id="bannerPanel"></div>
+
+            <div class="inputArea">
+
+                <textarea id="newBannerText" maxlength="65"></textarea>
+
+                <div class="counter" id="bannerCounter">0 / 65</div>
+
+                <div class="error" id="bannerErrorMsg">límite máximo de caracteres</div>
+
+                <div class="inputActions">
+                    <button class="addBtn" onclick="addNewsBanner()">Agregar</button>
+                    <label class="modeToggle">
+                        <span>Dos líneas</span>
+                        <label class="switch">
+                            <input type="checkbox" id="bannerTwoLineToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="tabPanel" id="tab-mosca">
+            <div class="moscaControl">
+                <label class="switch moscaSwitch">
+                    <input type="checkbox" id="moscaToggle" aria-describedby="moscaLockHint" aria-label="Activar mosca">
+                    <span class="slider"></span>
+                </label>
+                <span>Activar mosca</span>
+                <span id="moscaLockHint" class="graphicLockHint" hidden></span>
+            </div>
+        </div>
+
+        <div class="tabPanel" id="tab-marco">
+            <div class="moscaControl frameControls">
+                <label class="switch moscaSwitch">
+                    <input type="checkbox" id="frameToggle" aria-describedby="frameLockHint" aria-label="Activar marco">
+                    <span class="slider"></span>
+                </label>
+                <span>Activar marco</span>
+                <span id="frameLockHint" class="graphicLockHint" hidden></span>
+                <label>Minutos <input id="frameMinutes" type="number" min="1" max="999" step="1" value="30" required></label>
+                <button id="restartFrame" type="button" disabled>Reiniciar conteo</button>
+                <div class="frameCountdownReadout">
+                    <span id="frameCountdownLabel">Tiempo restante</span>
+                    <output id="frameCountdownReadout" aria-labelledby="frameCountdownLabel" aria-live="off">--:--</output>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabPanel" id="tab-ticker">
+
+            <div class="tickerControl">
+
+                <div class="tickerHeader">
+                    <div class="tickerHeaderLabel">Activar ticker</div>
+                    <label class="switch moscaSwitch">
+                        <input type="checkbox" id="tickerToggle" aria-label="Activar ticker" aria-describedby="tickerLockHint">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="tickerLockHint" class="graphicLockHint" hidden></span>
+                </div>
+
+                <div class="tickerNotes" id="tickerNotes"></div>
+
+                <div class="inputArea">
+
+                    <textarea id="newTickerText" maxlength="130"></textarea>
+
+                    <div class="counter" id="tickerCounter">0 / 130</div>
+
+                    <div class="error" id="tickerErrorMsg">límite máximo de caracteres</div>
+
+                    <button class="addBtn" type="button" id="tickerAddButton">Agregar</button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="shared.js?rev=5"></script>
+    <script>
+
+        // Almacenamiento local de la API Key de Control
+        const CONTROL_KEY_STORAGE = "dda-2026-control-key";
+        const CONTROL_KEY_DATE = "dda-2026-control-key-date";
+        const KEY_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 horas
+
+        // Estado de la conexión Ably
+        let ably = null;
+        let controlApiKey = null;
+        let roleChannel = null;
+        let bannerChannel = null;
+        let frameChannel = null;
+        let moscaChannel = null;
+        let tickerChannel = null;
+        let securityChannel = null;
+
+        const { channels: channelNames, roleDuration } = DDA;
+
+        function saveApiKey(key) {
+            try {
+                localStorage.setItem(CONTROL_KEY_STORAGE, key);
+                localStorage.setItem(CONTROL_KEY_DATE, Date.now().toString());
+            } catch (e) {
+                console.warn("No se pudo guardar la API Key en localStorage:", e);
+            }
+        }
+
+        function clearStoredApiKey() {
+            try {
+                localStorage.removeItem(CONTROL_KEY_STORAGE);
+                localStorage.removeItem(CONTROL_KEY_DATE);
+            } catch (e) { /* noop */ }
+        }
+
+        function getStoredApiKey() {
+            try {
+                const key = localStorage.getItem(CONTROL_KEY_STORAGE);
+                const dateStr = localStorage.getItem(CONTROL_KEY_DATE);
+                if (!key || !dateStr) return null;
+                const age = Date.now() - parseInt(dateStr, 10);
+                if (!isFinite(age) || age > KEY_MAX_AGE_MS) {
+                    clearStoredApiKey();
+                    return null;
+                }
+                return key;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function unlockControl() {
+            document.getElementById("loginOverlay").style.display = "none";
+        }
+
+        function lockControl() {
+            const overlay = document.getElementById("loginOverlay");
+            const input = document.getElementById("loginApiKey");
+            const error = document.getElementById("loginError");
+            error.innerText = "";
+            input.value = "";
+            overlay.style.display = "flex";
+            input.focus();
+        }
+
+        // Conectar Ably con la key proporcionada y validar que tenga
+        // permisos de publish haciendo un publish de prueba a un canal
+        // efímero. Si la key es solo de subscribe, el publish fallará.
+        function connectWithApiKey(key) {
+            return new Promise((resolve) => {
+                let resolved = false;
+                let authFailed = false;
+                let testAbly = null;
+                let timeout = null;
+
+                const finish = (ok, reason) => {
+                    if (resolved) return;
+                    resolved = true;
+                    if (timeout) clearTimeout(timeout);
+                    if (testAbly) {
+                        try { testAbly.close(); } catch (e) { /* noop */ }
+                    }
+                    resolve({ ok, reason });
+                };
+
+                // Validar formato básico de la key Ably (formato: "name:secret")
+                if (typeof key !== "string" || !key.includes(":")) {
+                    finish(false, "invalid_format");
+                    return;
+                }
+
+                timeout = setTimeout(() => {
+                    finish(false, "timeout");
+                }, 6000);
+
+                try {
+                    testAbly = new Ably.Realtime({ key, autoConnect: true });
+                } catch (e) {
+                    finish(false, "invalid_format");
+                    return;
+                }
+
+                const validationChannelName = channelNames.validation + "-" + Date.now();
+                let testChannel;
+                try {
+                    testChannel = testAbly.channels.get(validationChannelName);
+                } catch (e) {
+                    finish(false, "invalid_format");
+                    return;
+                }
+
+                testAbly.connection.on((stateChange) => {
+                    if (stateChange.reason && stateChange.reason.code >= 40000 && stateChange.reason.code < 50000) {
+                        authFailed = true;
+                        finish(false, "auth_failed");
+                        return;
+                    }
+                    if (stateChange.current === "connected" && !authFailed) {
+                        testChannel.publish("ping", { ts: Date.now() }, (err) => {
+                            if (err) {
+                                finish(false, "publish_denied");
+                            } else {
+                                finish(true, null);
+                            }
+                        });
+                    }
+                    if (stateChange.current === "failed" || stateChange.current === "suspended") {
+                        finish(false, "connection_" + stateChange.current);
+                    }
+                });
+            });
+        }
+
+        function initializeAbly(key) {
+            // Cierra cualquier instancia previa
+            if (ably) {
+                try { ably.close(); } catch (e) { /* noop */ }
+            }
+
+            ably = new Ably.Realtime({ key, autoConnect: true });
+            controlApiKey = key;
+            const titleChannel = ably.channels.get(channelNames.titles);
+            roleChannel = graphicPublisher("titles", titleChannel, "role");
+            bannerChannel = graphicPublisher("titles", titleChannel, "banner");
+            const client = ably;
+            const graphicChannels = Object.fromEntries(Object.keys(DDA.graphicExitMs).map((layer) =>
+                [layer, client.channels.get(channelNames[layer], { params: { rewind: "1" } })]));
+            frameChannel = graphicPublisher("frame", graphicChannels.frame);
+            moscaChannel = graphicPublisher("mosca", graphicChannels.mosca);
+            tickerChannel = graphicPublisher("ticker", graphicChannels.ticker);
+            for (const [layer, channel] of Object.entries(graphicChannels)) {
+                channel.subscribe("control", ({ data, timestamp }) => {
+                    if (client === ably && data) observeGraphic(layer, data, timestamp);
+                });
+            }
+            securityChannel = ably.channels.get(channelNames.security);
+
+            // Re-vincular handlers que dependen de las variables de canal
+            bindAblyHandlers();
+        }
+
+        function reportStatus(text) {
+            const status = document.getElementById("controlStatus");
+            status.textContent = text;
+            status.hidden = !text;
+        }
+
+        const preview = document.getElementById("overlayPreview");
+        const previewState = new Map();
+        let graphicInterlock = makeGraphicInterlock();
+        let graphicUnlockTimer = null;
+        const previewBackgroundButton = document.getElementById("previewBackgroundButton");
+
+        function testBackgroundEnabled() {
+            return previewBackgroundButton.getAttribute("aria-pressed") === "true";
+        }
+
+        function setTestBackground(enabled) {
+            previewBackgroundButton.setAttribute("aria-pressed", String(enabled));
+            sendPreview("test-background", { enabled });
+        }
+
+        previewBackgroundButton.addEventListener("click", () => {
+            setTestBackground(!testBackgroundEnabled());
+        });
+
+        function sendPreview(layer, data) {
+            preview.contentWindow.postMessage({ source: "dda-control", layer, data }, location.origin);
+        }
+
+        preview.addEventListener("load", () => {
+            sendPreview("test-background", { enabled: testBackgroundEnabled() });
+            previewState.forEach((message, layer) => sendPreview(layer, message));
+        });
+
+        function updateGraphicLocks() {
+            clearTimeout(graphicUnlockTimer);
+            const now = Date.now();
+            let nextUnlock = Infinity;
+            for (const [layer, toggle] of Object.entries(graphicToggles)) {
+                const message = layer === "frame" ? "La mosca y el ticker deben estar fuera de pantalla."
+                    : "El marco debe estar fuera de pantalla.";
+                const until = graphicInterlock.blockedUntil(layer);
+                const locked = until > now;
+                toggle.disabled = locked;
+                const hint = document.getElementById(layer + "LockHint");
+                hint.hidden = !locked;
+                hint.textContent = locked ? message : "";
+                if (locked) nextUnlock = Math.min(nextUnlock, until);
+            }
+            if (Number.isFinite(nextUnlock)) {
+                graphicUnlockTimer = setTimeout(updateGraphicLocks, nextUnlock - now);
+            }
+        }
+
+        function observeGraphic(layer, data, timestamp) {
+            const now = Date.now();
+            const sentAt = Number.isFinite(data.sentAt) ? data.sentAt : timestamp ?? now;
+            if (sentAt <= (previewState.get(layer)?.sentAt ?? 0)) return;
+
+            const enabled = graphicIntent(layer, data);
+            if (enabled && graphicInterlock.blockedUntil(layer) === Infinity) return;
+            graphicInterlock.update(layer, enabled, Math.min(sentAt, now));
+            const message = { ...data, sentAt };
+            previewState.set(layer, message);
+            graphicToggles[layer].checked = enabled;
+            if (layer === "frame") {
+                restartFrame.disabled = !enabled;
+                updateFrameCountdown(enabled ? message.endsAt : null, message.countdownStartsAt);
+            }
+            updateGraphicLocks();
+            sendPreview(layer, message);
+        }
+
+        function graphicPublisher(layer, channel, kind) {
+            return {
+                publish(event, data) {
+                    const message = { ...data, kind, sentAt: Date.now() };
+                    const previous = previewState.get(layer);
+                    if (kind && data.action === "show") {
+                        const previousOnAir = previous?.action === "show" &&
+                            (previous.kind === "banner" || previous.endsAt + 610 > message.sentAt);
+                        const lead = previousOnAir ? (previous.kind === "banner" ? 1950 : 650) : 0;
+                        message.startsAt = message.sentAt + lead;
+                        if (kind === "role") message.endsAt = message.startsAt + roleDuration;
+                    }
+                    if (kind && data.action === "hide" && previous?.action === "show" && previous.kind !== kind) return;
+                    const enabled = graphicIntent(layer, message);
+                    if (enabled !== null) {
+                        if (enabled && graphicInterlock.blockedUntil(layer) > message.sentAt) return null;
+                        graphicInterlock.update(layer, enabled, message.sentAt);
+                        updateGraphicLocks();
+                        if (layer === "frame") updateFrameCountdown(enabled ? message.endsAt : null, message.countdownStartsAt);
+                    }
+                    previewState.set(layer, message);
+                    sendPreview(layer, message);
+                    channel.publish(event, message, (error) => {
+                        if (error) reportStatus("Ably no confirmó el envío. Revisa la conexión y vuelve a activar el gráfico.");
+                    });
+                    return message;
+                }
+            };
+        }
+
+        function bindAblyHandlers() {
+            const connectionDot = document.getElementById("connectionDot");
+
+            function updateConnection(state) {
+                const connected = state === "connected";
+                const pending = ["connecting", "disconnected", "initialized"].includes(state);
+                const label = connected ? "Ably conectado" : pending ? "Ably reconectando" : "Ably desconectado";
+                connectionDot.style.background = connected ? "#00ff7a" : pending ? "#ffaa00" : "#ff0033";
+                connectionDot.title = label;
+                connectionDot.setAttribute("aria-label", label);
+            }
+
+            updateConnection(ably.connection.state);
+            ably.connection.on(({ current }) => updateConnection(current));
+
+            securityChannel.subscribe("control", ({ data }) => {
+                if (data?.action === "logoutAll") logout();
+            });
+        }
+
+        async function submitLogin() {
+            const input = document.getElementById("loginApiKey");
+            const remember = document.getElementById("loginRemember");
+            const error = document.getElementById("loginError");
+            const button = document.getElementById("loginButton");
+            const key = input.value.trim();
+
+            error.innerText = "";
+            if (!key) {
+                error.innerText = "Ingresa una API Key";
+                input.focus();
+                return;
+            }
+
+            button.disabled = true;
+            button.innerText = "Validando...";
+
+            const result = await connectWithApiKey(key);
+
+            button.disabled = false;
+            button.innerText = "Entrar";
+
+            if (!result.ok) {
+                let msg = "API Key inválida";
+                if (result.reason === "timeout") msg = "Tiempo agotado, intenta de nuevo";
+                else if (result.reason === "publish_denied") msg = "La API Key no tiene permisos de publicación";
+                else if (result.reason && result.reason.startsWith("connection_")) msg = "No se pudo conectar a Ably";
+                error.innerText = msg;
+                input.value = "";
+                input.focus();
+                return;
+            }
+
+            // Key válida: guardar si está marcado
+            if (remember.checked) {
+                saveApiKey(key);
+            } else {
+                clearStoredApiKey();
+            }
+
+            // Inicializar Ably con la key validada
+            initializeAbly(key);
+
+            unlockControl();
+
+            // Si la función init del control existe, ejecutarla ahora que los canales están listos
+            if (typeof afterAblyReady === "function") {
+                afterAblyReady();
+            }
+        }
+
+        function logout() {
+            clearStoredApiKey();
+            setTestBackground(false);
+            clearTimeout(autoOffTimer);
+            for (const layer of previewState.keys()) sendPreview(layer, { action: "hide" });
+            previewState.clear();
+            activeIndex = null;
+            activeNewsBannerIndex = null;
+            moscaToggle.checked = false;
+            tickerToggle.checked = false;
+            frameToggle.checked = false;
+            restartFrame.disabled = true;
+            updateFrameCountdown(null);
+            graphicInterlock = makeGraphicInterlock();
+            updateGraphicLocks();
+            if (ably) ably.close();
+            ably = null;
+            controlApiKey = null;
+            lockControl();
+        }
+
+        function logoutAll() {
+            if (!securityChannel || !ably) return;
+            securityChannel.publish("control", { action: "logoutAll", createdAt: Date.now() }, (error) => {
+                if (error) reportStatus("No se pudo enviar el cierre de todas las sesiones.");
+                else if (ably) logout();
+            });
+        }
+
+        document.getElementById("loginButton").addEventListener("click", submitLogin);
+        document.getElementById("loginApiKey").addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                submitLogin();
+            }
+        });
+
+        document.getElementById("logoutButton").addEventListener("click", logout);
+        document.getElementById("logoutAllButton").addEventListener("click", logoutAll);
+
+        // Hook que se ejecuta después de un login exitoso o auto-login.
+        // Se difiere con setTimeout(0) para asegurar que las variables
+        // let/const (tickerNotesPanel, tickerNotes, etc.) declaradas
+        // más abajo en este mismo script ya estén inicializadas.
+        // Sin este defer, intentar acceder a esas variables lanza
+        // ReferenceError por estar en temporal dead zone.
+        function afterAblyReady() {
+            setTimeout(() => {
+                try {
+                    render();
+                    renderNewsBanners();
+                    updateNewsBannerCounter();
+                    renderTickerNotes();
+                    updateTickerCounter();
+                } catch (e) {
+                    console.error("afterAblyReady error:", e);
+                }
+            }, 0);
+        }
+
+        // Intentar auto-login si hay una key guardada y vigente
+        async function tryAutoLogin() {
+            const stored = getStoredApiKey();
+            if (!stored) return;
+
+            const error = document.getElementById("loginError");
+            const button = document.getElementById("loginButton");
+            button.disabled = true;
+            button.innerText = "Reconectando...";
+
+            const result = await connectWithApiKey(stored);
+
+            button.disabled = false;
+            button.innerText = "Entrar";
+
+            if (!result.ok) {
+                // La key guardada ya no es válida (expirada o revocada)
+                clearStoredApiKey();
+                error.innerText = "La sesión guardada expiró. Ingresa tu API Key.";
+                return;
+            }
+
+            initializeAbly(stored);
+            unlockControl();
+
+            if (typeof afterAblyReady === "function") {
+                afterAblyReady();
+            }
+        }
+
+
+        function showTab(tabName) {
+
+            document.querySelectorAll(".tabButton").forEach((button) => {
+                button.classList.toggle("active", button.dataset.tab === tabName);
+            });
+
+            document.querySelectorAll(".tabPanel").forEach((panel) => {
+                panel.classList.toggle("active", panel.id === "tab-" + tabName);
+            });
+
+            document.querySelectorAll(".previewRestoreButton").forEach((button) => {
+                button.classList.toggle("active", button.dataset.restoreTab === tabName);
+            });
+
+            document.querySelectorAll(".previewForceExitButton").forEach((button) => {
+                button.classList.toggle("active", button.dataset.forceTab === tabName);
+            });
+
+            const activeButton = document.querySelector(".tabButton.active");
+            document.getElementById("controllerTitle").innerText = activeButton.dataset.title;
+
+        }
+
+        function forceRoleExit() {
+            roleChannel.publish("banner", { action: "hide" });
+            clearTimeout(autoOffTimer);
+            activeIndex = null;
+            render();
+        }
+
+        function forceBannerExit() {
+            bannerChannel.publish("banner", { action: "hide" });
+            activeNewsBannerIndex = null;
+            renderNewsBanners();
+        }
+
+        function forceMoscaExit() {
+            moscaChannel.publish("control", { action: "off" });
+            moscaToggle.checked = false;
+        }
+
+        function forceTickerExit() {
+            tickerChannel.publish("control", { action: "hide" });
+            tickerToggle.checked = false;
+
+        }
+
+        const tabShortcuts = {
+            "1": "rol",
+            "2": "banners",
+            "3": "mosca",
+            "4": "marco",
+            "5": "ticker"
+        };
+
+        document.addEventListener("keydown", (event) => {
+
+            const target = event.target;
+            const isWritingField = target && (
+                target.tagName === "INPUT" ||
+                target.tagName === "TEXTAREA" ||
+                target.tagName === "SELECT" ||
+                target.isContentEditable
+            );
+
+            if (isWritingField) return;
+
+            const tabName = tabShortcuts[event.key];
+
+            if (!tabName) return;
+
+            event.preventDefault();
+            showTab(tabName);
+
+        });
+
+        /* TITULOS PREESTABLECIDOS */
+
+        let banners = [
+            { name: "Antonio Casale", role: "periodista deportivo y columnista de El Espectador" },
+            { name: "Melissa Martínez", role: "periodista deportiva" },
+            { name: "Élber Gutiérrez", role: "productor general de El Espectador" },
+            { name: "Juan Camilo Hernández", role: "periodista de El Espectador" },
+            { name: "Marcela Moreno Arias", role: "gerente de mercadeo en El Espectador" },
+            { name: "Fidel Cano Correa", role: "director de El Espectador" },
+            { name: "Armando Farfán Peña", role: "gerente del Comité Olímpico Colombiano" },
+            { name: "Daniel García", role: "director del IDRD" },
+            { name: "Luis Antonio Muñoz Porras y María del Carmen Lancheros Cuitiva", role: "padres de Cristian Camilo Muñoz" },
+            { name: "Ángela Ruiz", role: "esposa de Cristian Camilo Muñoz" },
+            { name: "William Peña", role: "expresidente de la Federación Colombiana de Levantamiento de Pesas" },
+            { name: "Eduardo Garcés", role: "gerente general de El Espectador" },
+            { name: "Ana María Lasprilla", role: "secretaria general de la Federación Colombiana de Fútbol" },
+            { name: "Félix Andrés Burgos Méndez", role: "presidente de Colombian Official Esports" },
+            { name: "Leicy Santos", role: "futbolista colombiana" },
+            { name: "Ángel Barajas", role: "gimnasta artístico" },
+            { name: "Ronal Longa", role: "atleta" },
+            { name: "Camilo Vera", role: "gimnasta artístico" },
+            { name: "Jeshua Folleco", role: "patinador artístico" },
+            { name: "Manuela Loaiza", role: "ciclista de pista" },
+            { name: "Sebastián Castro Cicuamia \"Darker\"", role: "jugador profesional de VALORANT" },
+            { name: "Nairo Quintana", role: "exciclista y campeón de grandes vueltas" },
+            { name: "Jairo Ruiz y Jossimar Calvo", role: "seleccionadores nacionales de gimnasia artística" },
+            { name: "Fernando Camilo Garzón", role: "editor de Deportes de El Espectador" },
+            { name: "Hernán Peláez Restrepo", role: "histórico periodista deportivo" },
+            { name: "Óscar Munévar", role: "periodista deportivo" },
+            { name: "María Ligia Herrera Navarro", role: "decana de la Facultad de Ciencias Sociales y de la Educación" },
+            { name: "Francisco Sanclemente", role: "paratleta" },
+            { name: "Sara Vargas Blanco", role: "paranadadora" },
+            { name: "Angie Nicoll Mejía", role: "paratleta" },
+            { name: "Paula Aguirre", role: "nadadora con aletas" },
+            { name: "Yeison López", role: "levantador de pesas" },
+            { name: "Lucreciano López y María Julia López", role: "padres de Jeison López" },
+            { name: "Camilo Cano Villazón y Carlos Medellín Cano", role: "nietos de Guillermo Cano" },
+            { name: "Carlos Alberto Calvete", role: "gerente de Deportes de Compensar" },
+            { name: "Constanza Vanegas", role: "coordinadora de Deportes de Compensar" },
+            { name: "Ximena León", role: "gerente de Asuntos Corporativos de Compensar" }
+        ];
+
+        let activeIndex = null;
+        let autoOffTimer = null;
+        let deletedBanners = [];
+
+        function clearOtherLowerThirdSwitches(activeType) {
+
+            if (activeType !== "rol") {
+                activeIndex = null;
+                clearTimeout(autoOffTimer);
+                render();
+            }
+
+            if (activeType !== "banners") {
+                activeNewsBannerIndex = null;
+                renderNewsBanners();
+            }
+
+        }
+
+        const roleSearch = document.getElementById("roleSearch");
+        const roleSearchEmpty = document.getElementById("roleSearchEmpty");
+
+        function normalizeRoleSearch(value) {
+            return value.toLocaleLowerCase("es-CO").normalize("NFD").replace(/\p{M}/gu, "");
+        }
+
+        roleSearch.addEventListener("input", () => {
+            render();
+            document.getElementById("panel").scrollTop = 0;
+        });
+
+        function render() {
+
+            const panel = document.getElementById("panel");
+            const terms = normalizeRoleSearch(roleSearch.value).trim().split(/\s+/).filter(Boolean);
+
+            panel.innerHTML = "";
+
+            banners.forEach((item, i) => {
+                if (terms.length) {
+                    const title = normalizeRoleSearch([item.name, item.role, item.category].join(" "));
+                    if (!terms.every((term) => title.includes(term))) return;
+                }
+
+                const row = document.createElement("div");
+                row.className = "item";
+
+                const switchWrap = document.createElement("label");
+                switchWrap.className = "switch";
+
+                const toggle = document.createElement("input");
+                toggle.type = "checkbox";
+                toggle.checked = (activeIndex === i);
+                toggle.onchange = () => toggleBanner(i);
+
+                const slider = document.createElement("span");
+                slider.className = "slider";
+
+                switchWrap.appendChild(toggle);
+                switchWrap.appendChild(slider);
+
+                const label = document.createElement("span");
+                label.innerText = item.name.toUpperCase();
+
+                const del = document.createElement("button");
+                del.innerText = "Borrar";
+                del.className = "deleteBtn";
+                del.onclick = () => deleteBanner(i);
+
+                row.appendChild(switchWrap);
+                row.appendChild(label);
+                row.appendChild(del);
+
+                panel.appendChild(row);
+
+            });
+
+            roleSearchEmpty.hidden = terms.length === 0 || panel.childElementCount > 0;
+
+        }
+
+        function toggleBanner(i) {
+            if (activeIndex === i) {
+
+                roleChannel.publish("banner", { action: "hide" });
+                activeIndex = null;
+                clearTimeout(autoOffTimer);
+                render();
+                return;
+
+            }
+
+            const { name, role } = banners[i];
+            activeIndex = i;
+            clearOtherLowerThirdSwitches("rol");
+            const { endsAt } = roleChannel.publish("banner", { action: "show", name, role });
+
+            clearTimeout(autoOffTimer);
+
+            autoOffTimer = setTimeout(() => {
+
+                activeIndex = null;
+                render();
+
+            }, Math.max(0, endsAt - Date.now()));
+
+            render();
+
+        }
+
+        function deleteBanner(i) {
+
+            const deleted = banners.splice(i, 1)[0];
+
+            if (deleted) {
+                deletedBanners.push({
+                    item: deleted,
+                    index: i
+                });
+            }
+
+            if (activeIndex === i) {
+
+                roleChannel.publish("banner", { action: "hide" });
+                activeIndex = null;
+
+            }
+
+            if (activeIndex !== null && i < activeIndex) {
+                activeIndex--;
+            }
+
+            render();
+
+        }
+
+        function restoreDeletedBanners() {
+
+            if (deletedBanners.length === 0) return;
+
+            const activeItem = activeIndex !== null ? banners[activeIndex] : null;
+
+            deletedBanners
+                .sort((a, b) => a.index - b.index)
+                .forEach((entry) => {
+                    const index = Math.min(entry.index, banners.length);
+                    banners.splice(index, 0, entry.item);
+
+                });
+
+            banners.sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
+            activeIndex = activeItem ? banners.indexOf(activeItem) : null;
+
+            deletedBanners = [];
+            render();
+
+        }
+
+        function addBanner() {
+
+            const name = document.getElementById("newName").value.trim();
+            const role = document.getElementById("newRole").value.trim();
+
+            if (!name || !role) return;
+
+            banners.push({
+                name: name,
+                role: role
+            });
+
+            document.getElementById("newName").value = "";
+            document.getElementById("newRole").value = "";
+
+            updateCounter(nameInput, countName);
+            updateCounter(roleInput, countRole);
+
+            render();
+
+        }
+
+        function overlayUrl() {
+            if (!controlApiKey) return null;
+            const url = new URL("overlay.html", location.href);
+            if (testBackgroundEnabled()) url.searchParams.set("fondo", "prueba");
+            url.hash = new URLSearchParams({ key: controlApiKey }).toString();
+            return url;
+        }
+
+        function openOverlay() {
+            const url = overlayUrl();
+            if (!url) return;
+            const popup = window.open("about:blank", "_blank");
+            if (!popup) {
+                reportStatus("El navegador bloqueó la ventana del overlay. Usa Copiar URL para vMix.");
+                return;
+            }
+            popup.opener = null;
+            popup.location.replace(url);
+        }
+
+        async function copyOverlay() {
+            const url = overlayUrl();
+            if (!url) return;
+            try {
+                await navigator.clipboard.writeText(url.href);
+                reportStatus(url.searchParams.has("fondo") ? "URL con foto de prueba copiada para vMix." : "URL copiada para vMix.");
+            } catch {
+                prompt("Copia esta URL para vMix.", url.href);
+            }
+        }
+
+        const nameInput = document.getElementById("newName");
+        const roleInput = document.getElementById("newRole");
+
+        const countName = document.getElementById("countName");
+        const countRole = document.getElementById("countRole");
+
+        function updateCounter(input, count) {
+
+            const len = input.value.length;
+            const max = input.maxLength;
+
+            count.innerText = len + " / " + max;
+
+            if (len >= max) {
+                input.style.border = "2px solid #ff0033";
+            } else {
+                input.style.border = "1px solid #555";
+            }
+
+        }
+
+        nameInput.addEventListener("input", () => updateCounter(nameInput, countName));
+        roleInput.addEventListener("input", () => updateCounter(roleInput, countRole));
+
+        let newsBanners = [
+            { text: "El talento juvenil destaca en gimnasia, fútbol y ciclismo.", mode: "single" },
+            { text: "El deporte colombiano celebra a sus nominados en Mayores, Paralímpicos, Juveniles, Entrenadores, Equipos y Dirigentes.", mode: "two" },
+            { text: "David Alonso, Flor Denis Ruiz y Natalia Linares, nominados.", mode: "single" },
+            { text: "Ángel Barajas, Luis Díaz, David Alonso y Flor Denis Ruiz encabezan los nominados en la categoría Mayores.", mode: "two" },
+            { text: "Entrenadores de patinaje y gimnasia figuran entre nominados.", mode: "single" },
+            { text: "Las selecciones de patinaje de velocidad, fútbol y rugby 7 disputan el reconocimiento en Equipos.", mode: "two" }
+        ];
+
+        let activeNewsBannerIndex = null;
+        let deletedNewsBanners = [];
+
+        function renderNewsBanners() {
+
+            const panel = document.getElementById("bannerPanel");
+
+            panel.innerHTML = "";
+
+            newsBanners.forEach((item, i) => {
+
+                const row = document.createElement("div");
+                row.className = "item";
+
+                const switchWrap = document.createElement("label");
+                switchWrap.className = "switch";
+
+                const toggle = document.createElement("input");
+                toggle.type = "checkbox";
+                toggle.checked = (activeNewsBannerIndex === i);
+                toggle.onchange = () => toggleNewsBanner(i);
+
+                const slider = document.createElement("span");
+                slider.className = "slider";
+
+                switchWrap.appendChild(toggle);
+                switchWrap.appendChild(slider);
+
+                const label = document.createElement("span");
+                label.innerText = item.text;
+
+                const del = document.createElement("button");
+                del.innerText = "Borrar";
+                del.className = "deleteBtn";
+                del.onclick = () => deleteNewsBanner(i);
+
+                row.appendChild(switchWrap);
+                row.appendChild(label);
+                row.appendChild(del);
+
+                panel.appendChild(row);
+
+            });
+
+        }
+
+        function toggleNewsBanner(i) {
+            if (activeNewsBannerIndex === i) {
+
+                bannerChannel.publish("banner", { action: "hide" });
+                activeNewsBannerIndex = null;
+                renderNewsBanners();
+                return;
+
+            }
+
+            const { text, mode } = newsBanners[i];
+            activeNewsBannerIndex = i;
+            clearOtherLowerThirdSwitches("banners");
+            bannerChannel.publish("banner", { action: "show", text, mode });
+
+            renderNewsBanners();
+
+        }
+
+        function deleteNewsBanner(i) {
+
+            const deleted = newsBanners.splice(i, 1)[0];
+
+            if (deleted) {
+                deletedNewsBanners.push({
+                    item: deleted,
+                    index: i
+                });
+            }
+
+            if (activeNewsBannerIndex === i) {
+
+                bannerChannel.publish("banner", { action: "hide" });
+                activeNewsBannerIndex = null;
+
+            }
+
+            if (activeNewsBannerIndex !== null && i < activeNewsBannerIndex) {
+                activeNewsBannerIndex--;
+            }
+
+            renderNewsBanners();
+
+        }
+
+        function restoreDeletedNewsBanners() {
+
+            if (deletedNewsBanners.length === 0) return;
+
+            deletedNewsBanners
+                .sort((a, b) => a.index - b.index)
+                .forEach((entry) => {
+                    const index = Math.min(entry.index, newsBanners.length);
+                    newsBanners.splice(index, 0, entry.item);
+
+                    if (activeNewsBannerIndex !== null && index <= activeNewsBannerIndex) {
+                        activeNewsBannerIndex++;
+                    }
+
+                });
+
+            deletedNewsBanners = [];
+            renderNewsBanners();
+
+        }
+
+        function addNewsBanner() {
+
+            const input = document.getElementById("newBannerText");
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            newsBanners.push({
+                text: text,
+                mode: bannerTwoLineToggle.checked ? "two" : "single"
+            });
+
+            input.value = "";
+
+            updateNewsBannerCounter();
+            renderNewsBanners();
+
+        }
+
+        const newsBannerTextarea = document.getElementById("newBannerText");
+        const newsBannerCounter = document.getElementById("bannerCounter");
+        const newsBannerError = document.getElementById("bannerErrorMsg");
+        const bannerTwoLineToggle = document.getElementById("bannerTwoLineToggle");
+
+        function getBannerLimit() {
+            return bannerTwoLineToggle.checked ? 130 : 65;
+        }
+
+        function updateNewsBannerCounter() {
+
+            const len = newsBannerTextarea.value.length;
+            const max = getBannerLimit();
+
+            newsBannerTextarea.maxLength = max;
+            newsBannerCounter.innerText = len + " / " + max;
+
+            if (len > max - 20) {
+                newsBannerCounter.classList.add("warning");
+                newsBannerTextarea.classList.add("limit");
+            } else {
+                newsBannerCounter.classList.remove("warning");
+                newsBannerTextarea.classList.remove("limit");
+            }
+
+            if (len >= max) {
+                newsBannerError.style.display = "block";
+            } else {
+                newsBannerError.style.display = "none";
+            }
+
+        }
+
+        bannerTwoLineToggle.addEventListener("change", () => {
+            const max = getBannerLimit();
+            newsBannerTextarea.maxLength = max;
+
+            if (newsBannerTextarea.value.length > max) {
+                newsBannerTextarea.value = newsBannerTextarea.value.slice(0, max);
+            }
+
+            updateNewsBannerCounter();
+        });
+
+        newsBannerTextarea.addEventListener("input", updateNewsBannerCounter);
+
+        const moscaToggle = document.getElementById("moscaToggle");
+
+        moscaToggle.addEventListener("change", () => {
+            const message = moscaChannel.publish("control", { action: moscaToggle.checked ? "on" : "off" });
+            if (!message) moscaToggle.checked = false;
+        });
+
+        const frameToggle = document.getElementById("frameToggle");
+        const frameMinutes = document.getElementById("frameMinutes");
+        const restartFrame = document.getElementById("restartFrame");
+        const frameCountdownReadout = document.getElementById("frameCountdownReadout");
+        let frameCountdownTimer = null;
+
+        function updateFrameCountdown(endsAt, startsAt = 0) {
+            clearTimeout(frameCountdownTimer);
+            frameCountdownTimer = null;
+            if (endsAt === null) {
+                frameCountdownReadout.value = "--:--";
+                return;
+            }
+            const now = Date.now();
+            const remaining = endsAt - Math.max(now, startsAt);
+            frameCountdownReadout.value = formatFrameCountdown(remaining);
+            if (remaining > 0) {
+                const delay = Math.max(0, startsAt - now) + (remaining % 1000 || 1000);
+                frameCountdownTimer = setTimeout(() => updateFrameCountdown(endsAt, startsAt), delay);
+            }
+        }
+
+        function startFrame(restarting = false) {
+            if (!frameMinutes.reportValidity()) return false;
+            const duration = frameMinutes.valueAsNumber * 60_000;
+            reportStatus("");
+            const now = Date.now();
+            const startedAt = restarting ? previewState.get("frame")?.startedAt ?? now : now;
+            const countdownStartsAt = now + (restarting ? DDA.clockRestartMs : 0);
+            const message = frameChannel.publish("control", {
+                action: "on", startedAt, countdownStartsAt, endsAt: countdownStartsAt + duration
+            });
+            if (!message) return false;
+            restartFrame.disabled = false;
+            return true;
+        }
+
+        function forceFrameExit() {
+            frameChannel.publish("control", { action: "off" });
+            frameToggle.checked = false;
+            restartFrame.disabled = true;
+        }
+
+        frameToggle.addEventListener("change", () => {
+            if (frameToggle.checked) frameToggle.checked = startFrame();
+            else forceFrameExit();
+        });
+        restartFrame.addEventListener("click", () => startFrame(true));
+
+        let tickerNotes = [
+            "sigue la ceremonia de premiación del deportista del año 2026",
+            "¿Quién es el mejor deportista de Colombia?,  descúbrelo en la ceremonia del deportista del año 2026"
+        ];
+        let deletedTickerNotes = [];
+
+        const tickerToggle = document.getElementById("tickerToggle");
+        const graphicToggles = { frame: frameToggle, mosca: moscaToggle, ticker: tickerToggle };
+        const tickerNotesPanel = document.getElementById("tickerNotes");
+        const tickerAddButton = document.getElementById("tickerAddButton");
+        const tickerTextarea = document.getElementById("newTickerText");
+        const tickerCounter = document.getElementById("tickerCounter");
+        const tickerError = document.getElementById("tickerErrorMsg");
+
+        function getTickerPayload() {
+            return tickerNotes
+                .map((text) => text.trim())
+                .filter(Boolean)
+                .map((text) => text.toUpperCase());
+        }
+
+        function publishTicker() {
+
+            const notes = getTickerPayload();
+
+            if (!tickerToggle.checked || notes.length === 0) {
+                tickerChannel.publish("control", { action: "hide" });
+                return;
+            }
+
+            const message = tickerChannel.publish("control", {
+                action: "show",
+                notes: notes
+            });
+            if (!message) tickerToggle.checked = false;
+
+        }
+
+        function renderTickerNotes() {
+
+            tickerNotesPanel.innerHTML = "";
+
+            tickerNotes.forEach((text, i) => {
+
+                const note = document.createElement("div");
+                note.className = "tickerNote";
+
+                const top = document.createElement("div");
+                top.className = "tickerNoteTop";
+
+                const label = document.createElement("span");
+                label.className = "tickerNoteTextLabel";
+                label.innerText = text;
+
+                const del = document.createElement("button");
+                del.innerText = "Borrar";
+                del.className = "deleteBtn";
+                del.type = "button";
+                del.onclick = () => {
+                    const deleted = tickerNotes.splice(i, 1)[0];
+
+                    if (deleted !== undefined) {
+                        deletedTickerNotes.push({
+                            item: deleted,
+                            index: i
+                        });
+                    }
+
+                    renderTickerNotes();
+                    publishTicker();
+                };
+
+                top.appendChild(label);
+                top.appendChild(del);
+
+                note.appendChild(top);
+                tickerNotesPanel.appendChild(note);
+
+            });
+
+        }
+
+        function restoreDeletedTickerNotes() {
+
+            if (deletedTickerNotes.length === 0) return;
+
+            if (tickerNotes.length === 1 && tickerNotes[0].trim() === "") {
+                tickerNotes = [];
+            }
+
+            deletedTickerNotes
+                .sort((a, b) => a.index - b.index)
+                .forEach((entry) => {
+                    const index = Math.min(entry.index, tickerNotes.length);
+                    tickerNotes.splice(index, 0, entry.item);
+                });
+
+            deletedTickerNotes = [];
+            renderTickerNotes();
+            publishTicker();
+
+        }
+
+        function updateTickerCounter() {
+
+            const len = tickerTextarea.value.length;
+
+            tickerCounter.innerText = len + " / 130";
+
+            if (len > 110) {
+                tickerCounter.classList.add("warning");
+                tickerTextarea.classList.add("limit");
+            } else {
+                tickerCounter.classList.remove("warning");
+                tickerTextarea.classList.remove("limit");
+            }
+
+            tickerError.style.display = len >= 130 ? "block" : "none";
+
+        }
+
+        function addTickerNote() {
+
+            const text = tickerTextarea.value.trim();
+
+            if (!text) return;
+
+            tickerNotes.push(text);
+
+            tickerTextarea.value = "";
+            updateTickerCounter();
+            renderTickerNotes();
+            publishTicker();
+
+        }
+
+        tickerToggle.addEventListener("change", publishTicker);
+        tickerTextarea.addEventListener("input", updateTickerCounter);
+        tickerAddButton.addEventListener("click", addTickerNote);
+        tickerTextarea.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                addTickerNote();
+            }
+        });
+
+        tryAutoLogin();
+    </script>
+
+</body>
+
+</html>
